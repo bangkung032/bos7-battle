@@ -364,7 +364,14 @@ body.athome{overflow:hidden}
 .fogbox{position:relative;z-index:1;background:linear-gradient(180deg,#2f3a21,#1d2414);color:#f3eedc;border:2px solid #e0b43a;border-radius:16px;padding:22px 32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;align-items:center;max-width:92vw}
 .fogbox .fogico{font-size:44px;line-height:1}.fogbox h2{font:700 26px Kanit;color:#ffd34d;margin:0}.fogbox p{margin:0;font-size:15px}.fogbox .big{min-width:220px;font-size:20px}.fogbox .fogw{color:#c9b98a}
 body.paused #tmring{display:none!important}
-.pbtn{font:700 15px Kanit,sans-serif!important;padding:4px 12px!important;letter-spacing:.5px}
+.pbtn{margin-left:4px;min-height:26px!important;height:26px;padding:0 8px!important;border-radius:6px!important;background:#e0b43a!important;color:#2a2214!important;font:700 12px/26px Sarabun,sans-serif!important;box-shadow:none!important;letter-spacing:-1px}
+.pbtn[hidden]{display:none}
+header .ghostbtn{min-width:0;padding:4px 8px!important}
+.pchip{margin-left:auto;margin-right:8px;background:#3d4a2a;color:#f3e2a8;border-radius:8px;padding:1px 10px;font:600 14px Sarabun,sans-serif;white-space:nowrap}.pchip b{font-size:16px;color:#ffd34d}
+@media(min-width:1100px){header .turn,header #hqhp{display:none!important}} /* จอกว้าง: ตาของใคร + ทก./คะแนน อยู่แผงซ้าย */
+.sstat .srow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:7px;row-gap:1px;margin:5px 0}.sstat .sname{grid-column:1/-1;display:flex;align-items:center;gap:6px;font:600 13.5px Kanit,sans-serif}.sstat .hpbar{margin:0;height:8px}.sstat small{font-size:12.5px;white-space:nowrap}.sstat small b{font-size:14px}
+@media(max-width:1099px){.sstat{display:none}} /* จอแคบใช้ป้ายบนแถบบนแทน */ /* จอกว้างมีแถบตาของใครอยู่แผงซ้ายแล้ว */
+@media(min-width:701px) and (max-width:1250px){header{gap:6px!important}header .logo{font-size:16px!important;letter-spacing:1px!important}header .chip{padding:4px 7px!important}header .die{width:30px!important;height:30px!important;font-size:18px!important}header .ghostbtn{padding:2px 6px!important}header #endBtn{padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){.fog::before,.fog::after{animation:none}}
 </style>
 </head>
@@ -374,10 +381,9 @@ body.paused #tmring{display:none!important}
   <h1 class="logo"><svg viewBox="-20 -20 40 40" width="32" height="32" aria-hidden="true"><circle r="18.5" fill="#1d2414" stroke="#e0b43a" stroke-width="2"/><circle r="12" fill="none" stroke="#7fd36a" stroke-width="1" opacity=".6"/><circle r="6" fill="none" stroke="#7fd36a" stroke-width="1" opacity=".6"/><path d="M0 0V-17A17 17 0 0 1 12 -12Z" fill="#7fd36a" opacity=".45"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/></path><path d="M0 -18V-9M0 9V18M-18 0H-9M9 0H18" stroke="#e0b43a" stroke-width="2" stroke-linecap="round"/><circle r="2.2" fill="#ffd34d"/></svg>BOS'S7 <span>BATTLE</span></h1>
   <div class="turn"><span class="dot" id="pdot"></span><span id="pname"></span></div>
   <span class="chip" title="แต้มที่ทอยได้">🎲 <span class="die" id="die">–</span><small id="dieMin" class="dmin" hidden title="ทอยได้ 1–2 ก็ได้แต้มสั่งการ 3">ขั้นต่ำ 3</small></span>
-  <span class="chip" title="แต้มสั่งการ ที่เหลือ">แต้มสั่งการ <b id="steps">0</b></span><span class="chip tmchip" id="tmr" hidden title="เวลาที่เหลือ">⏱ <b id="tmrN">45</b></span><button id="pauseBtn" class="ghostbtn pbtn" hidden title="หยุดเวลา" aria-label="หยุดเวลา">❚❚ หยุด</button>
-  <span class="chip" title="ลงการ์ดได้อีก">ลงการ์ด <b id="plays">0</b></span>
-  <span class="chip" id="hqhp"></span>
-  <span class="chip" title="คะแนน">⭐ <b id="score">–</b></span>
+  <span class="chip" title="แต้มสั่งการ ที่เหลือ">แต้มสั่งการ <b id="steps">0</b></span><span class="chip tmchip" id="tmr" hidden title="เวลาที่เหลือ">⏱ <b id="tmrN">45</b><button id="pauseBtn" class="pbtn" hidden title="หยุดเวลา" aria-label="หยุดเวลา">❚❚</button></span>
+  <span class="chip" id="hqhp" title="เลือด ทก. และคะแนน"></span>
+  <span class="chip" title="คะแนน" hidden>⭐ <b id="score">–</b></span>
   <span class="chip cdchip" id="cdchip" hidden></span>
   <button id="helpBtn" class="ghostbtn" title="วิธีการเล่น" aria-label="วิธีการเล่น">📖</button>
   <button id="homeBtn" class="ghostbtn" title="กลับหน้าแรก" aria-label="กลับหน้าแรก">🏠</button>
@@ -393,6 +399,7 @@ body.paused #tmring{display:none!important}
     <div class="card turnbar" id="turnbar"></div>
     <div class="card" id="info"></div>
     <div class="card gcard"><h3>หน่วยที่ถูกทำลาย</h3><div id="grave"></div></div>
+    <div class="card gcard sstat" id="sstat"></div>
     <div class="card logcard"><h3>บันทึกการรบ</h3><ol id="log" reversed></ol></div>
   </div>
     <div class="below">
@@ -400,7 +407,7 @@ body.paused #tmring{display:none!important}
       <ul>
         <li>วางหน่วยได้เฉพาะแถว 6–12 ฝั่งตัวเอง (พื้นที่ไฮไลต์)</li>
         <li>ทอยเต๋า 6 ต้นตา: แต้มที่ได้ = จำนวนการ์ดที่ลงได้ (ไม่เกิน 3) และ = แต้มสั่งการ (<b>ขั้นต่ำ 3</b>: ทอยได้ 1–3 ได้ 3 แต้มสั่งการ, ได้ 4–6 ได้เท่าแต้ม) · <b>ไม่มีเดินฟรี</b>: เดินครั้งละ 1 แต้มสั่งการ (ไกลได้เท่าค่าเดิน) · ยิง / ใช้ความสามารถ ครั้งละ 1 แต้มสั่งการ · ขนส่ง/หน่วยบินทหารบก: เดิน (+รับหน่วย) รวม 1 แต้มสั่งการ ต่อตา</li>
-        <li><b>โหมดจับเวลา</b> (เลือกตอนเลือกแผนที่): กดปุ่ม ❚❚ หยุด บนแถบด้านบนเพื่อหยุดเวลา (หมอกจะปิดสนามรบ กด ▶ เล่นต่อ ตรงกลางจอ) · ทุก แต้มสั่งการ มีเวลา 45 วินาที ไม่ทำอะไรภายในเวลา = โดนหัก 1 แต้มสั่งการ · แต้มสั่งการ หมดแล้วยังมีการ์ดเหลือ ได้เวลาลงการ์ดอีก 45 วินาที แล้วจบตาอัตโนมัติ · ทอยลูกเต๋าไม่ทันในเวลา ระบบทอยให้</li>
+        <li><b>โหมดจับเวลา</b> (เลือกตอนเลือกแผนที่): กดปุ่ม ❚❚ ข้างนาฬิกาบนแถบด้านบนเพื่อหยุดเวลา (หมอกจะปิดสนามรบ กด ▶ เล่นต่อ ตรงกลางจอ) · ทุก แต้มสั่งการ มีเวลา 45 วินาที ไม่ทำอะไรภายในเวลา = โดนหัก 1 แต้มสั่งการ · แต้มสั่งการ หมดแล้วยังมีการ์ดเหลือ ได้เวลาลงการ์ดอีก 45 วินาที แล้วจบตาอัตโนมัติ · ทอยลูกเต๋าไม่ทันในเวลา ระบบทอยให้</li>
         <li>เดินตามเส้น 4 ทิศ เดินผ่านพวกเดียวกันได้ ผ่านศัตรูไม่ได้ ยืนทับไม่ได้</li>
         <li>โจมตีใช้ 1 แต้มสั่งการ ยิงได้ในระยะไม่เกินที่การ์ดกำหนด แนวตรงและแนวทแยง 8 ทิศ (กดปุ่ม 🎯 ยิง ข้างหมาก → เลือกเป้า → ยืนยัน) ยิงข้ามหัวไม่ได้ (หน่วยภาคพื้นที่ขวางอยู่ ทั้งเราและศัตรู บังกระสุน) ยกเว้นปืนใหญ่ · อากาศยานไม่บังและไม่โดนบัง · ความเสียหายค้างไว้</li>
         <li>ก่อนเริ่มเกม แต่ละฝ่ายทอยเต๋า 20 (คอลัมน์ 1–20) และ เต๋า 6 (นับจากแนวกลางสนาม: 1 = แถว 1 … 6 = แถว 6 — ทก. อยู่หน้าเขตวางกำลัง) เพื่อวางที่บังคับการ (ทก.)</li>
@@ -426,7 +433,7 @@ body.paused #tmring{display:none!important}
   <aside class="handcol">
     <div class="cbar" id="cbar" hidden><div class="cbt">รอยืนยันการกระทำ</div><span id="cbarT"></span><div id="cOpts" class="copts"></div><div class="cbb"><button class="ok" id="cSkip" hidden>ไม่ย้าย ทก.</button><button class="ok" id="cYes">ยืนยัน</button><button class="no" id="cDrop" hidden>ส่งลงตรงนี้</button><button class="no" id="cNo">ยกเลิก</button></div></div>
     <div class="decks" id="decks"></div>
-    <div class="handhead"><h2 style="font-size:19px">การ์ดบนมือ</h2><span class="hint" id="handinfo"></span></div><div class="slegend"><span class="st s-hp">เลือด</span><span class="st s-dmg">ทำลาย</span><span class="st s-mv">เดิน (ช่อง)</span><span class="st" style="background:#555">ระยะยิง</span></div>
+    <div class="handhead"><h2 style="font-size:19px">การ์ดบนมือ</h2><span class="pchip" title="ลงการ์ดได้อีกในตานี้">ลงได้อีก <b id="plays">0</b> ใบ</span><span class="hint" id="handinfo"></span></div><div class="slegend"><span class="st s-hp">เลือด</span><span class="st s-dmg">ทำลาย</span><span class="st s-mv">เดิน (ช่อง)</span><span class="st" style="background:#555">ระยะยิง</span></div>
     <div id="hand"></div>
   </aside>
 </div>
@@ -1147,7 +1154,8 @@ function render(){
   if(ON)onPush();
   $('pdot').style.background=G.phase==='setup'?PC[Math.min(G.setupP,1)]:PC[G.p];$('pname').textContent=G.phase==='setup'?'ก่อนเริ่มเกม':`ตาที่ ${G.turnNo[G.p]}`;$('pname').title=G.phase==='setup'?'':PN[G.p];
   {const tb=$('turnbar');if(tb){const pp=G.phase==='setup'?Math.min(G.setupP,1):G.p;tb.innerHTML=G.phase==='setup'?`<i class="sd" style="background:${PC[pp]}"></i><b>ก่อนเริ่มเกม</b><span>ทอยวาง ทก.</span>`:`<i class="sd" style="background:${PC[pp]}"></i><b>${esc(PN[pp])}</b><span>ตาที่ ${G.turnNo[pp]}${isAI(pp)?' · บอทกำลังเล่น…':''}</span>`;tb.style.borderColor=PC[pp]==='#1e1e1e'?'#6b6e5c':PC[pp]}}
-  $('die').textContent=G.die||'–';$('dieMin').hidden=!(G.die&&G.die<MINTURN);$('steps').textContent=G.steps+(G.mvb.all?` · ทุกหน่วย +${G.mvb.all} ช่อง`:'')+(G.mvb.P?` · กำลังพล +${G.mvb.P} ช่อง`:'');$('plays').textContent=G.plays;$('score').innerHTML=`<b class='ptag r'>แดง ${G.score[0]}</b> <b class='ptag b'>ดำ ${G.score[1]}</b>`;$('cdchip').hidden=G.cdLeft==null;if(G.cdLeft!=null){const L=[0,0];for(let i=0;i<G.cdLeft;i++)L[G.p^(i%2)]++;$('cdchip').innerHTML=`⏳ เหลือ <b class='ptag r'>แดง ${L[0]}</b> <b class='ptag b'>ดำ ${L[1]}</b> ตา`}$('hqhp').innerHTML=G.hq.every(h=>h)?`ทก. <b class="ptag r">แดง ${Math.max(0,G.hq[0].hp)}/${G.hq[0].max}</b> <b class="ptag b">ดำ ${Math.max(0,G.hq[1].hp)}/${G.hq[1].max}</b>`:'ทก. –';
+  $('die').textContent=G.die||'–';$('dieMin').hidden=!(G.die&&G.die<MINTURN);$('steps').textContent=G.steps+(G.mvb.all?` · ทุกหน่วย +${G.mvb.all} ช่อง`:'')+(G.mvb.P?` · กำลังพล +${G.mvb.P} ช่อง`:'');$('plays').textContent=G.plays;$('score').innerHTML=`<b class='ptag r'>แดง ${G.score[0]}</b> <b class='ptag b'>ดำ ${G.score[1]}</b>`;$('cdchip').hidden=G.cdLeft==null;if(G.cdLeft!=null){const L=[0,0];for(let i=0;i<G.cdLeft;i++)L[G.p^(i%2)]++;$('cdchip').innerHTML=`⏳ เหลือ <b class='ptag r'>แดง ${L[0]}</b> <b class='ptag b'>ดำ ${L[1]}</b> ตา`}$('sstat').innerHTML='<h3>ทก. และคะแนน</h3>'+[0,1].map(p=>{const h=G.hq[p],hp=h?Math.max(0,h.hp):0,mx=h?h.max:HQHP,r=hp/mx;return `<div class="srow"><div class="sname"><i class="sd" style="background:${PC[p]}"></i>${esc(PN[p])}</div><small>ทก. <b>${h?hp+'/'+mx:'–'}</b></small><div class="hpbar"><i style="width:${r*100}%;background:${hpColor(r)}"></i></div><small>⭐ <b>${G.score[p]}</b></small></div>`}).join('');
+  $('hqhp').innerHTML=G.hq.every(h=>h)?[0,1].map(p=>`<b class="ptag ${p?'b':'r'}">${p?'ดำ':'แดง'} · ทก. ${Math.max(0,G.hq[p].hp)}/${G.hq[p].max} · ⭐ ${G.score[p]}</b>`).join(' '):'ทก. –';
   $('endBtn').disabled=!(G.phase==='main'||G.phase==='roll')||!!G.mode||!!G.pending||blocked(G.p);
   const sb=G.phase==='main'&&!!G.pending&&!blocked(G.p);$('cbar').hidden=!sb;
   if(sb){const m=G.mode,su=selU(),mk=m&&m.k;
@@ -1762,7 +1770,7 @@ const HELP=[
   <li>ทำเสร็จแล้วกด <b>จบตา</b> · โหมด 2 คนจะมีหน้าจอบังให้ส่งเครื่องต่อ</li>
   <li><b>แถบซ้าย</b> (จอกว้าง) มีคำอธิบายสิ่งที่กำลังทำ · ไอคอนหน่วยที่ถูกทำลาย · บันทึกการรบ (มือถือจะอยู่ใต้กระดาน)</li>
   <li>แถบด้านบน: ป้าย <b>แดง</b> / <b>ดำ</b> บอกเลือด ทก. และคะแนนของแต่ละฝ่าย</li>
-  <li>โหมดจับเวลา: ปุ่ม <b>❚❚ หยุด</b> บนแถบด้านบน = หยุดเวลา หมอกจะปิดสนามรบจนกว่าจะกด <b>▶ เล่นต่อ</b> (กดได้เฉพาะผู้เล่นที่ถึงตา · ออนไลน์คู่แข่งและผู้ชมจะเห็นหมอกพร้อมชื่อคนกดหยุด)</li>
+  <li>โหมดจับเวลา: ปุ่ม <b>❚❚</b> ข้างนาฬิกาบนแถบด้านบน = หยุดเวลา หมอกจะปิดสนามรบจนกว่าจะกด <b>▶ เล่นต่อ</b> (กดได้เฉพาะผู้เล่นที่ถึงตา · ออนไลน์คู่แข่งและผู้ชมจะเห็นหมอกพร้อมชื่อคนกดหยุด)</li>
   <li>ปุ่ม <b>🏠</b> บนแถบด้านบน = เลิกเล่นและกลับหน้าแรก · 📖 = คู่มือ · 🔊 = เปิด/ปิดเสียง</li></ul>
   <p style="text-align:center;font:600 18px Kanit">พร้อมแล้ว ไปลุยกันเลย!</p>`}
 ];
