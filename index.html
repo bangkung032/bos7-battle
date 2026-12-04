@@ -354,6 +354,18 @@ body.athome{overflow:hidden}
 .slegend{display:flex;gap:5px;flex-wrap:wrap;margin:-2px 0 8px}.slegend .st{font-size:11.5px;padding:0 7px}
 .dmin{font:700 11px/16px Sarabun,sans-serif;background:#e0b43a;color:#2a2214;border-radius:5px;padding:0 5px}.dmin[hidden]{display:none}
 @media(max-width:700px){.ptag{font-size:11px;padding:0 4px;line-height:17px}.dmin{font-size:10px}}
+/* ---- หยุดเวลา: หมอกปิดสนามรบ ---- */
+.fog{position:fixed;inset:0;z-index:25;display:grid;place-items:center;overflow:hidden;background:rgba(214,220,206,.38);backdrop-filter:blur(8px) grayscale(.45);-webkit-backdrop-filter:blur(8px) grayscale(.45);animation:fogin .7s ease-out}
+.fog[hidden]{display:none}
+.fog::before,.fog::after{content:"";position:absolute;inset:-25%;pointer-events:none;background:radial-gradient(ellipse 32% 20% at 18% 28%,rgba(255,255,255,.6),transparent 70%),radial-gradient(ellipse 38% 26% at 78% 62%,rgba(255,255,255,.55),transparent 70%),radial-gradient(ellipse 28% 18% at 46% 86%,rgba(245,247,240,.55),transparent 70%),radial-gradient(ellipse 30% 22% at 86% 14%,rgba(255,255,255,.5),transparent 70%),radial-gradient(ellipse 26% 16% at 8% 74%,rgba(250,250,245,.5),transparent 70%);animation:fogdrift 20s ease-in-out infinite alternate}
+.fog::after{animation-duration:29s;animation-direction:alternate-reverse;opacity:.75;transform:scale(1.25) rotate(8deg)}
+@keyframes fogdrift{from{translate:-7% 0}to{translate:7% 2%}}
+@keyframes fogin{from{opacity:0}}
+.fogbox{position:relative;z-index:1;background:linear-gradient(180deg,#2f3a21,#1d2414);color:#f3eedc;border:2px solid #e0b43a;border-radius:16px;padding:22px 32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:10px;align-items:center;max-width:92vw}
+.fogbox .fogico{font-size:44px;line-height:1}.fogbox h2{font:700 26px Kanit;color:#ffd34d;margin:0}.fogbox p{margin:0;font-size:15px}.fogbox .big{min-width:220px;font-size:20px}.fogbox .fogw{color:#c9b98a}
+body.paused #tmring{display:none!important}
+.pbtn{font:700 15px Kanit,sans-serif!important;padding:4px 12px!important;letter-spacing:.5px}
+@media(prefers-reduced-motion:reduce){.fog::before,.fog::after{animation:none}}
 </style>
 </head>
 <body>
@@ -362,7 +374,7 @@ body.athome{overflow:hidden}
   <h1 class="logo"><svg viewBox="-20 -20 40 40" width="32" height="32" aria-hidden="true"><circle r="18.5" fill="#1d2414" stroke="#e0b43a" stroke-width="2"/><circle r="12" fill="none" stroke="#7fd36a" stroke-width="1" opacity=".6"/><circle r="6" fill="none" stroke="#7fd36a" stroke-width="1" opacity=".6"/><path d="M0 0V-17A17 17 0 0 1 12 -12Z" fill="#7fd36a" opacity=".45"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/></path><path d="M0 -18V-9M0 9V18M-18 0H-9M9 0H18" stroke="#e0b43a" stroke-width="2" stroke-linecap="round"/><circle r="2.2" fill="#ffd34d"/></svg>BOS'S7 <span>BATTLE</span></h1>
   <div class="turn"><span class="dot" id="pdot"></span><span id="pname"></span></div>
   <span class="chip" title="แต้มที่ทอยได้">🎲 <span class="die" id="die">–</span><small id="dieMin" class="dmin" hidden title="ทอยได้ 1–2 ก็ได้แต้มสั่งการ 3">ขั้นต่ำ 3</small></span>
-  <span class="chip" title="แต้มสั่งการ ที่เหลือ">แต้มสั่งการ <b id="steps">0</b></span><span class="chip tmchip" id="tmr" hidden title="เวลาที่เหลือ">⏱ <b id="tmrN">45</b></span>
+  <span class="chip" title="แต้มสั่งการ ที่เหลือ">แต้มสั่งการ <b id="steps">0</b></span><span class="chip tmchip" id="tmr" hidden title="เวลาที่เหลือ">⏱ <b id="tmrN">45</b></span><button id="pauseBtn" class="ghostbtn pbtn" hidden title="หยุดเวลา" aria-label="หยุดเวลา">❚❚ หยุด</button>
   <span class="chip" title="ลงการ์ดได้อีก">ลงการ์ด <b id="plays">0</b></span>
   <span class="chip" id="hqhp"></span>
   <span class="chip" title="คะแนน">⭐ <b id="score">–</b></span>
@@ -388,7 +400,7 @@ body.athome{overflow:hidden}
       <ul>
         <li>วางหน่วยได้เฉพาะแถว 6–12 ฝั่งตัวเอง (พื้นที่ไฮไลต์)</li>
         <li>ทอยเต๋า 6 ต้นตา: แต้มที่ได้ = จำนวนการ์ดที่ลงได้ (ไม่เกิน 3) และ = แต้มสั่งการ (<b>ขั้นต่ำ 3</b>: ทอยได้ 1–3 ได้ 3 แต้มสั่งการ, ได้ 4–6 ได้เท่าแต้ม) · <b>ไม่มีเดินฟรี</b>: เดินครั้งละ 1 แต้มสั่งการ (ไกลได้เท่าค่าเดิน) · ยิง / ใช้ความสามารถ ครั้งละ 1 แต้มสั่งการ · ขนส่ง/หน่วยบินทหารบก: เดิน (+รับหน่วย) รวม 1 แต้มสั่งการ ต่อตา</li>
-        <li><b>โหมดจับเวลา</b> (เลือกตอนเลือกแผนที่): ทุก แต้มสั่งการ มีเวลา 45 วินาที ไม่ทำอะไรภายในเวลา = โดนหัก 1 แต้มสั่งการ · แต้มสั่งการ หมดแล้วยังมีการ์ดเหลือ ได้เวลาลงการ์ดอีก 45 วินาที แล้วจบตาอัตโนมัติ · ทอยลูกเต๋าไม่ทันในเวลา ระบบทอยให้</li>
+        <li><b>โหมดจับเวลา</b> (เลือกตอนเลือกแผนที่): กดปุ่ม ❚❚ หยุด บนแถบด้านบนเพื่อหยุดเวลา (หมอกจะปิดสนามรบ กด ▶ เล่นต่อ ตรงกลางจอ) · ทุก แต้มสั่งการ มีเวลา 45 วินาที ไม่ทำอะไรภายในเวลา = โดนหัก 1 แต้มสั่งการ · แต้มสั่งการ หมดแล้วยังมีการ์ดเหลือ ได้เวลาลงการ์ดอีก 45 วินาที แล้วจบตาอัตโนมัติ · ทอยลูกเต๋าไม่ทันในเวลา ระบบทอยให้</li>
         <li>เดินตามเส้น 4 ทิศ เดินผ่านพวกเดียวกันได้ ผ่านศัตรูไม่ได้ ยืนทับไม่ได้</li>
         <li>โจมตีใช้ 1 แต้มสั่งการ ยิงได้ในระยะไม่เกินที่การ์ดกำหนด แนวตรงและแนวทแยง 8 ทิศ (กดปุ่ม 🎯 ยิง ข้างหมาก → เลือกเป้า → ยืนยัน) ยิงข้ามหัวไม่ได้ (หน่วยภาคพื้นที่ขวางอยู่ ทั้งเราและศัตรู บังกระสุน) ยกเว้นปืนใหญ่ · อากาศยานไม่บังและไม่โดนบัง · ความเสียหายค้างไว้</li>
         <li>ก่อนเริ่มเกม แต่ละฝ่ายทอยเต๋า 20 (คอลัมน์ 1–20) และ เต๋า 6 (นับจากแนวกลางสนาม: 1 = แถว 1 … 6 = แถว 6 — ทก. อยู่หน้าเขตวางกำลัง) เพื่อวางที่บังคับการ (ทก.)</li>
@@ -420,6 +432,7 @@ body.athome{overflow:hidden}
 </div>
 
 <div id="home" class="home" hidden></div>
+<div id="fog" class="fog" hidden><div class="fogbox"><div class="fogico">⏸</div><h2>หยุดเกมชั่วคราว</h2><p id="fogT"></p><button class="big" id="fogGo">▶ เล่นต่อ</button><p id="fogW" class="fogw" hidden></p></div></div>
 <div id="fx" class="fx" hidden></div>
 <div id="tip" class="tip" hidden></div>
 <div class="ov" id="ov" hidden><div class="box" id="ovbox"></div></div>
@@ -591,7 +604,8 @@ function setupRoll(){
   G.hq[p]={x,y,hp:HQHP,max:HQHP};
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const k=(x+dx)+','+(y+dy);if(!wet(x+dx,y+dy))delete G.terrain[k]} // ล้างป่า/เนินรอบ ทก. แต่คงแม่น้ำ/สะพานไว้
   const row=p===1?12-y:y-12,col=24-x;G.setupRoll={p,c,r,row,col,moved};G.setupP++;(G.sroll=G.sroll||[])[p]={c,r};
-  if(G.setupP===2){const a=G.sroll[0],b=G.sroll[1];G.first=a.c!==b.c?(a.c>b.c?0:1):a.r!==b.r?(a.r>b.r?0:1):Math.floor(Math.random()*2);G.firstWhy=a.c!==b.c?`เต๋า 20 ${a.c} : ${b.c}`:a.r!==b.r?`เต๋า 20 เท่ากัน (${a.c}) ดู เต๋า 6 ${a.r} : ${b.r}`:'ทอยเท่ากันทั้งคู่ — สุ่ม';G.p=G.first} // ใครได้ เต๋า 20 มากกว่าเดินก่อน (เท่ากันดู เต๋า 6)fxMark({k:'setup',p,c,r,row,col,moved});
+  if(G.setupP===2){const a=G.sroll[0],b=G.sroll[1];const dc=v=>Math.abs(v-12),da=dc(a.c),db=dc(b.c);G.first=a.r!==b.r?(a.r<b.r?0:1):da!==db?(da<db?0:1):Math.floor(Math.random()*2);G.firstWhy=a.r!==b.r?`เต๋า 6 ${a.r} : ${b.r} — น้อยกว่า = ทก. ใกล้แนวกลาง`:da!==db?`เต๋า 6 เท่ากัน (${a.r}) ดูเต๋า 20 ใกล้คอลัมน์กลาง (12): ${a.c} : ${b.c}`:'ทอยเท่ากันทั้งคู่ — สุ่ม';G.p=G.first} // เต๋า 6 น้อยกว่า (ทก. ใกล้แนวกลาง) เดินก่อน · เท่ากันดูเต๋า 20 ใกล้คอลัมน์ 12 · เท่ากันอีกสุ่ม
+fxMark({k:'setup',p,c,r,row,col,moved});
   log(`${PN[p]} ทอยเต๋า 20 = ${c}, เต๋า 6 = ${r} → ที่บังคับการ (ทก.) อยู่คอลัมน์ ${col} แถว ${row}${moved?' (ตกแม่น้ำ ขยับไปช่องใกล้สุด)':''}`);if(G.setupP===2)log(`${PN[G.first]} เดินก่อน (${G.firstWhy})`);
   return G.setupRoll;
 }
@@ -1140,12 +1154,13 @@ function render(){
     const hint=mk==='hq'?`แตะจุดสีเหลืองเพื่อย้าย ทก. (ไม่เกิน ${m.n} ช่อง) หรือกด "ไม่ย้าย ทก."`:mk==='place'?`แตะจุดว่างในเขตวางกำลัง (วางอีก ${m.left} ตัว)`:mk==='revivePlace'?(m.near?'แตะจุดเหลืองรอบเสนารักษ์':'แตะจุดว่างในเขตวางกำลัง'):mk==='revive'?'เลือกหน่วยที่จะชุบชีวิต':mk==='bridge'?'แตะช่องแม่น้ำที่อยู่ติดทหารช่าง':mk==='pick'?'เลือกหน่วยฟรี 1 หน่วยด้านล่าง แล้วแตะจุดในเขตวางกำลัง':'';
     $('cbar').classList.toggle('ctop',(G.p===0)!==FL()&&['place','pick','revivePlace','revive','hq'].includes(mk));$('cbarT').textContent=G.pending.label+(hint?` — ${hint}`:'');$('cSkip').hidden=mk!=='hq';
     $('cOpts').innerHTML=mk==='pick'?m.opts.map(t=>`<button data-fp="${t}">${esc(T[t].f)}</button>`).join(''):mk==='revive'?[...new Set(G.grave[G.p].filter(t=>T[t].cat===m.cat))].map(t=>`<button data-rev="${t}">${esc(T[t].f)}</button>`).join(''):'';$('cYes').disabled=!canConfirm();$('cYes').textContent=m&&m.k==='walk'&&su&&isCarrier(su)?(su.carry?'ส่งลง (ยืนยัน)':'✓ จบการเดิน'):'ยืนยัน';$('cDrop').hidden=!(su&&su.carry&&m&&m.k==='walk');$('cDrop').disabled=!(su&&su.carry&&dropOk(su,cargo(su)))}
-  renderBoard();renderInfo();renderHand();
+  renderBoard();renderInfo();renderHand();renderFog();
+  $('pauseBtn').hidden=!(G.timed&&!G.tut&&(G.phase==='main'||G.phase==='roll')&&!isAI(G.p)&&onlineCtrl());$('pauseBtn').disabled=!canPause();
   $('grave').innerHTML=[0,1].map(p=>{const c={};G.grave[p].forEach(t=>c[t]=(c[t]||0)+1);const ks=Object.keys(c);return `<div class="grow"><i class="sd" style="background:${PC[p]}"></i><span class="gl">${PN[p].replace('กองพล','')}</span>${ks.length?ks.map(t=>`<span class="gi" title="${esc(T[t].f)}${c[t]>1?' ×'+c[t]:''}"><svg viewBox="0 0 100 60">${symSVG(t,'#fff',PC[p])}</svg>${c[t]>1?`<b>${c[t]}</b>`:''}</span>`).join(''):'<span class="hint">–</span>'}</div>`}).join('');
   $('log').innerHTML=G.log.slice(-40).reverse().map(t=>`<li>${esc(t)}</li>`).join('');
 }
 document.addEventListener('keydown',e=>{
-  if(!G||G.phase!=='main'||!$('ov').hidden||blocked(G.p))return;
+  if(!G||G.phase!=='main'||!$('ov').hidden||blocked(G.p)||G.paused)return;
   if(G.mode&&G.mode.k==='rollwait'){if(e.key==='Enter'){e.preventDefault();$('fireRoll')&&$('fireRoll').click()}return}
   if(G.pending){if(e.key==='Enter'){e.preventDefault();return confirmAction()}if(e.key==='Escape'){e.preventDefault();return cancelAction()}}
   if(G.mode&&G.mode.k==='aim'&&e.key==='Escape'){e.preventDefault();G.mode=null;return render()}
@@ -1177,7 +1192,7 @@ $('board').addEventListener('click',e=>{
 });
 document.querySelector('.boardbox').appendChild($('cbar'));
 $('sndBtn').textContent=SND?'🔊':'🔇';$('sndBtn').onclick=()=>{SND=!SND;try{localStorage.setItem('bos7snd',SND?'1':'0')}catch(e){}$('sndBtn').textContent=SND?'🔊':'🔇';if(SND)sfx.click()};
-$('endBtn').onclick=endTurn;$('cYes').onclick=confirmAction;$('cDrop').onclick=drop;$('cNo').onclick=cancelAction;
+$('endBtn').onclick=endTurn;$('pauseBtn').onclick=pauseGame;$('fogGo').onclick=resumeGame;$('cYes').onclick=confirmAction;$('cDrop').onclick=drop;$('cNo').onclick=cancelAction;
 /* ===== AI (ระดับปานกลาง / ง่าย) ===== */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const isAI=p=>!!(G&&G.aiSides&&G.aiSides.includes(p));
@@ -1366,7 +1381,7 @@ function askNames(){ // ตั้งชื่อกองทัพ (เล่น
   showOv(`<h2>ตั้งชื่อกองทัพ</h2><p class="hint">เว้นว่างไว้ = ใช้ชื่อเดิม · สูงสุด 18 ตัวอักษร</p>
    <label class="nmrow"><i class="sd" style="background:${PC[0]}"></i><input id="nm0" maxlength="18" placeholder="${PNdef[0]}" value="${cleanName(saved[0])}"></label>
    <label class="nmrow"><i class="sd" style="background:${PC[1]}"></i><input id="nm1" maxlength="18" placeholder="${PNdef[1]}" value="${cleanName(saved[1])}"></label>
-   <p class="hint">🎲 ใครทอยเต๋า 20 ตอนวาง ทก. ได้มากกว่าเดินก่อน</p>
+   <p class="hint">🎲 ใครทอยเต๋า 6 ตอนวาง ทก. ได้น้อยกว่า (ทก. ใกล้แนวกลาง) เดินก่อน</p>
    <div style="display:flex;gap:10px;justify-content:center"><button class="ghost" id="nmNo">ยกเลิก</button><button class="big" id="nmGo">เริ่มเกม</button></div>`);
   $('nmNo').onclick=hideOv;
   $('nmGo').onclick=()=>{const n=[cleanName($('nm0').value),cleanName($('nm1').value)];try{localStorage.setItem('bos7names2',JSON.stringify(n))}catch(e){}G.aiSides=[];G.names=n;startLocal()};
@@ -1417,12 +1432,19 @@ function tmTick(){
   const now=Date.now(),dt=now-(TMLAST||now);TMLAST=now;const el=$('tmr');if(!el||!G)return;
   if(G.timed&&!G.tut&&(G.phase==='main'||G.phase==='roll')&&tmCtrl())tmRun(now,dt);
   const rg=$('tmring');if(!(G.timed&&!G.tut&&(G.phase==='main'||G.phase==='roll')&&G.tmEnd&&!isAI(G.p)&&G.tmK===G.p+'/'+G.turnNo[G.p]+'/'+G.phase)){el.hidden=true;if(rg)rg.hidden=true;return}
-  const left=Math.max(0,Math.ceil((G.tmEnd-now)/1000));el.hidden=false;$('tmrN').textContent=left;
-  el.classList.toggle('low',left<=10&&!G.tmX);if(rg){const ms=Math.max(0,G.tmEnd-now);rg.hidden=false;$('trN').textContent=left;$('trFg').style.strokeDashoffset=100-Math.min(100,ms/(TMS*10));rg.classList.toggle('low',left<=10);rg.classList.toggle('ex',!!G.tmX&&left>10);rg.classList.toggle('opp',!tmCtrl());$('trL').textContent=G.tmX?'ลงการ์ด':G.phase==='roll'?'ทอยเต๋า':(tmCtrl()?'วินาที':'คู่แข่ง')}el.classList.toggle('ex',!!G.tmX);el.title=G.tmX?'เวลาลงการ์ดที่เหลือ':G.phase==='roll'?'เวลาทอยลูกเต๋า':'เวลาของ แต้มสั่งการ นี้';
-  if(left<=5&&left>0&&left!==TMBEEP&&tmCtrl()&&!G.aiFast){TMBEEP=left;sfx.tick(left===1)}
+  const ms0=G.paused?G.paused.left:G.tmEnd-now,left=Math.max(0,Math.ceil(ms0/1000));el.hidden=false;$('tmrN').textContent=left;
+  el.classList.toggle('low',left<=10&&!G.tmX);if(rg){const ms=Math.max(0,ms0);rg.hidden=false;$('trN').textContent=left;$('trFg').style.strokeDashoffset=100-Math.min(100,ms/(TMS*10));rg.classList.toggle('low',left<=10);rg.classList.toggle('ex',!!G.tmX&&left>10);rg.classList.toggle('opp',!tmCtrl());$('trL').textContent=G.tmX?'ลงการ์ด':G.phase==='roll'?'ทอยเต๋า':(tmCtrl()?'วินาที':'คู่แข่ง')}el.classList.toggle('ex',!!G.tmX);el.title=G.tmX?'เวลาลงการ์ดที่เหลือ':G.phase==='roll'?'เวลาทอยลูกเต๋า':'เวลาของ แต้มสั่งการ นี้';
+  if(left<=5&&left>0&&left!==TMBEEP&&tmCtrl()&&!G.aiFast&&!G.paused){TMBEEP=left;sfx.tick(left===1)}
 }
+const onlineCtrl=()=>typeof ON==='undefined'||!ON||myCtrl();
+function canPause(){return !!G&&G.timed&&!G.tut&&(G.phase==='main'||G.phase==='roll')&&!G.paused&&!isAI(G.p)&&!G.rolling&&!(G.mode&&G.mode.k==='rollwait')&&onlineCtrl()}
+function pauseGame(){if(!canPause())return;if(G.pending)cancelAction();G.mode=null;G.sel=null;const left=Math.max(0,(G.tmEnd||Date.now())-Date.now());G.paused={by:G.p,left};log(`⏸ ${PN[G.p]} หยุดเกมชั่วคราว`);render()}
+function resumeGame(){if(!G||!G.paused||!onlineCtrl())return;G.tmEnd=Date.now()+G.paused.left;G.paused=null;TMLAST=Date.now();log(`▶ ${PN[G.p]} เล่นต่อ`);render()}
+function renderFog(){const f=$('fog');if(!f)return;const P=!!(G&&G.paused&&G.phase!=='over');f.hidden=!P;document.body.classList.toggle('paused',P);if(!P)return;const mine=onlineCtrl()&&!isAI(G.p),nm=esc(PN[G.paused.by]);
+  $('fogT').innerHTML=`<b>${nm}</b> กดหยุดเกม · เวลาคงเหลือ ${Math.ceil(G.paused.left/1000)} วินาที`;$('fogGo').hidden=!mine;$('fogW').hidden=mine;$('fogW').textContent=`รอ${PN[G.paused.by]}กดเล่นต่อ`}
 function tmReset(now){G.tmEnd=now+TMS*1000;G.tmS=G.steps;TMBEEP=-1}
 function tmRun(now,dt){
+  if(G.paused)return; // หยุดเวลาอยู่
   const k=G.p+'/'+G.turnNo[G.p]+'/'+G.phase;
   if(G.tmK!==k){G.tmK=k;G.tmX=false;tmReset(now);render();return}
   if(G.rolling||(G.mode&&G.mode.k==='rollwait')){G.tmEnd+=dt;return} // หยุดนาฬิการะหว่างทอยลุ้นผล
@@ -1538,7 +1560,7 @@ function showOnline(){
   showOv(`<button class="no hx onx" id="onX" title="กลับหน้าแรก" aria-label="กลับหน้าแรก">✕</button><div class="menuhead">${EMB}<h2>เล่น<span>ออนไลน์</span></h2><p>2 เครื่อง + ผู้ชมถ่ายทอดสด</p></div>
    <p class="hint" id="onnote">กำลังเชื่อมต่อ…</p>
    <div id="onbox" hidden style="display:flex;flex-direction:column;gap:10px">
-    <div class="onrow"><b>สร้างห้องใหม่</b><div class="onmap">${['terrain','blank'].map(t=>`<button data-omap="${t}" class="${t===MAPT?'on':''}">${t==='terrain'?'🌳 ':'⬜ '}${MAPN[t]}</button>`).join('')}</div>${tmRow('otm')}<button class="big" id="onR">สร้างห้อง</button><span class="hint">ไม่ต้องเลือกฝั่ง — ใครทอยเต๋า 20 ตอนวาง ทก. ได้มากกว่าเดินก่อน</span></div>
+    <div class="onrow"><b>สร้างห้องใหม่</b><div class="onmap">${['terrain','blank'].map(t=>`<button data-omap="${t}" class="${t===MAPT?'on':''}">${t==='terrain'?'🌳 ':'⬜ '}${MAPN[t]}</button>`).join('')}</div>${tmRow('otm')}<button class="big" id="onR">สร้างห้อง</button><span class="hint">ไม่ต้องเลือกฝั่ง — ใครทอยเต๋า 6 ตอนวาง ทก. ได้น้อยกว่าเดินก่อน</span></div>
     <div class="onrow"><b>มีรหัสห้องแล้ว</b><input id="onCode" maxlength="6" placeholder="รหัส 5 ตัว" autocomplete="off" inputmode="latin"><div class="onbtns"><button class="big" id="onJoin">เข้าร่วมเล่น</button><button class="big" id="onWatch" style="background:#3d4a2a;color:#f3e2a8">ดูการแข่งขัน (ผู้ชม)</button></div><span class="onerr" id="onErr"></span></div>
    </div>
    <button class="ghost onback" id="onBack">‹ กลับหน้าแรก</button>`);
@@ -1670,7 +1692,7 @@ const HELP=[
   ${mg(9,8,[{k:'hq',x:4,y:3.4,p:1},{k:'txt',x:4,y:2.7,s:'แม่น้ำ · ป่า · เนิน (สุ่มทุกเกม)',fs:13,c:'#3b4a2a'},{k:'hq',x:5,y:4.2,p:0}],{bg:[{k:'zb',x:0,y:0,w:9,h:2.5},{k:'zr',x:0,y:4.5,w:9,h:3},{k:'forest',x:1,y:3},{k:'river',x:6,y:3},{k:'river',x:7,y:3},{k:'hill',x:3,y:4},{k:'forest',x:5,y:4}]})}
   <ul><li>แถบสีจาง = <b>เขตวางกำลัง</b> ของแต่ละฝ่าย (แถว 6–12 นับจากกลางกระดาน) หน่วยใหม่ต้องวางในเขตนี้</li>
   <li>ภูมิประเทศสุ่มใหม่ทุกเกม และวางสมมาตรให้ทั้งสองฝ่ายเท่ากัน · เขตวางกำลังมีป่า/เนินเล็กน้อย (ไม่มีบนหรือรอบ ทก.)</li>
-  <li>แต่ละฝ่ายเริ่มด้วย<b>การ์ด 7 ใบ</b> ระบบละ 1 ใบ · <b>ใครทอยเต๋า 20 ตอนวาง ทก. ได้แต้มมากกว่าเดินก่อน</b> (เท่ากันดู เต๋า 6)</li></ul>`},
+  <li>แต่ละฝ่ายเริ่มด้วย<b>การ์ด 7 ใบ</b> ระบบละ 1 ใบ · <b>ใครทอยเต๋า 6 ตอนวาง ทก. ได้แต้มน้อยกว่าเดินก่อน</b> (ทก. อยู่ใกล้แนวกลาง เสี่ยงกว่า เลยได้เดินก่อน · เท่ากันดูเต๋า 20 ใครใกล้คอลัมน์กลาง 12 มากกว่า)</li></ul>`},
  {h:'ลำดับในหนึ่งตา',b:()=>`
   <div class="hsteps"><div><b>1</b>จั่วการ์ด<small>ไม่เกิน 2 ใบ/ตา<br>ถือได้สูงสุด 7 ใบ</small></div><div><b>2</b>ทอยลูกเต๋า<small>แต้ม = ลงการ์ดได้กี่ใบ (ไม่เกิน 3)<br>และ = <b>แต้มสั่งการ</b> (ต่ำสุด 3)</small></div><div><b>3</b>ลงการ์ด + ใช้ แต้มสั่งการ<small>ลงการ์ดไม่ใช้ แต้มสั่งการ<br>เดิน · ยิง · ความสามารถ ครั้งละ 1</small></div><div><b>4</b>จบตา<small>แต้มสั่งการ ที่เหลือหายไป</small></div></div>
   <ul><li>ลงการ์ดได้ไม่เกินแต้มที่ทอย และ<b>ไม่เกิน 3 ใบต่อตา</b> ไม่ต้องลงครบก็ได้ ถ้าอยากเก็บการ์ดไว้</li>
@@ -1732,7 +1754,7 @@ const HELP=[
    <br>แต่ละคน<b>เห็นฝั่งตัวเองอยู่ด้านล่างเสมอ</b> · ถ้าหลุดหรือรีเฟรช ใส่รหัสเดิมเพื่อกลับเข้าที่นั่งเดิม</li>
   <li><b>🗺 เลือกแผนที่:</b> ก่อนเข้าเกมทุกโหมด เลือกได้ระหว่าง <b>แผนที่ภูมิประเทศ</b> (ป่า เนิน แม่น้ำ สุ่มใหม่ทุกเกม) หรือ <b>แผนที่เปล่า</b> (ไม่มีภูมิประเทศ) · ออนไลน์: คนสร้างห้องเป็นคนเลือก</li>
   <li><b>📊 จบเกม:</b> มีตารางสรุปผลการรบ — คะแนน หน่วยที่ทำลาย ความแม่นยำ คริติคอล และการยิงสกัดของ ปภอ.</li>
-  <li><b>🎲 ใครเดินก่อน:</b> ไม่ต้องเลือกฝั่ง — ตอนวาง ทก. ใครทอยเต๋า 20 ได้มากกว่าเดินก่อน ถ้าเท่ากันดู เต๋า 6 (เท่ากันทั้งคู่สุ่ม) · ฝ่ายเดินก่อนยิง ทก. ได้ตั้งแต่ตาที่ 4 ส่วนอีกฝ่ายตาที่ 3</li></ul>`},
+  <li><b>🎲 ใครเดินก่อน:</b> ไม่ต้องเลือกฝั่ง — ตอนวาง ทก. ใครทอยเต๋า 6 ได้น้อยกว่า (ทก. ใกล้แนวกลาง) เดินก่อน ถ้าเท่ากันดูเต๋า 20 ใครใกล้คอลัมน์กลาง 12 มากกว่า (เท่ากันอีกสุ่ม) · ฝ่ายเดินก่อนยิง ทก. ได้ตั้งแต่ตาที่ 4 ส่วนอีกฝ่ายตาที่ 3</li></ul>`},
  {h:'ปุ่มและทางลัด',b:()=>`
   <ul><li>ทำอะไรแล้ว ต้องกด <b>ยืนยัน</b> (Enter) ทุกครั้ง ถ้าเปลี่ยนใจกด <b>ยกเลิก</b> (Esc) จะย้อนกลับได้</li>
   <li>กดหมากของเรา: จุดเขียวคือที่เดินได้ · ปุ่ม <b>🎯 ยิง</b> ข้างหมากใช้เล็งยิง · กด <b>✕ เลิกเล็ง</b> หรือ Esc เพื่อเลิก</li>
@@ -1740,6 +1762,7 @@ const HELP=[
   <li>ทำเสร็จแล้วกด <b>จบตา</b> · โหมด 2 คนจะมีหน้าจอบังให้ส่งเครื่องต่อ</li>
   <li><b>แถบซ้าย</b> (จอกว้าง) มีคำอธิบายสิ่งที่กำลังทำ · ไอคอนหน่วยที่ถูกทำลาย · บันทึกการรบ (มือถือจะอยู่ใต้กระดาน)</li>
   <li>แถบด้านบน: ป้าย <b>แดง</b> / <b>ดำ</b> บอกเลือด ทก. และคะแนนของแต่ละฝ่าย</li>
+  <li>โหมดจับเวลา: ปุ่ม <b>❚❚ หยุด</b> บนแถบด้านบน = หยุดเวลา หมอกจะปิดสนามรบจนกว่าจะกด <b>▶ เล่นต่อ</b> (กดได้เฉพาะผู้เล่นที่ถึงตา · ออนไลน์คู่แข่งและผู้ชมจะเห็นหมอกพร้อมชื่อคนกดหยุด)</li>
   <li>ปุ่ม <b>🏠</b> บนแถบด้านบน = เลิกเล่นและกลับหน้าแรก · 📖 = คู่มือ · 🔊 = เปิด/ปิดเสียง</li></ul>
   <p style="text-align:center;font:600 18px Kanit">พร้อมแล้ว ไปลุยกันเลย!</p>`}
 ];
